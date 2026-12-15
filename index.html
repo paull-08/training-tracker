@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Training">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Training Winter 26/27</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#dc2626;--redbg:#fee2e2;--or:#c2410c;--orbg:#ffedd5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--text:#f3f4f6;--muted:#9ca3af;--line:#2d313a;--redbg:#3b1515;--or:#fdba74;--orbg:#3a2412}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:#111827;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 8px 12px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+header h1{font-size:17px;margin:0}
+#st{font-size:12px;padding:3px 9px;border-radius:999px;background:#374151;color:#e5e7eb;white-space:nowrap;border:0}
+#st.ok{background:#14532d;color:#bbf7d0}#st.busy{background:#1e3a8a;color:#bfdbfe}#st.off{background:#78350f;color:#fde68a}#st.err{background:#7f1d1d;color:#fecaca}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{background:#374151;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:15px}
+.nav .wk{flex:1;text-align:center;font-weight:600}
+.tabs{display:flex;gap:6px;margin-top:8px}
+.tabs button{flex:1;background:#1f2937;color:#d1d5db;border:0;border-radius:8px;padding:7px;font-size:14px}
+.tabs button.on{background:#fff;color:#111827;font-weight:600}
+main{padding:10px}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;border-left:6px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card.today{outline:2px solid #3b82f6}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.date{font-weight:700}
+.planned{color:var(--muted);font-size:13px;margin-top:2px}
+.done{display:flex;align-items:center;gap:6px;font-size:14px}
+.done input{width:24px;height:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+label.f{font-size:12px;color:var(--muted);display:block}
+select,input[type=text],input[type=password]{width:100%;font-size:16px;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);margin-top:2px}
+select.bad{background:var(--redbg);border-color:var(--red);color:var(--red);font-weight:700}
+.warn{background:var(--redbg);color:var(--red);font-weight:600;border-radius:9px;padding:8px;margin-top:10px;font-size:14px}
+.hint{background:var(--orbg);color:var(--or);font-weight:600;border-radius:9px;padding:8px;margin-top:10px;font-size:14px}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.det{white-space:pre-wrap;font-size:14px;line-height:1.45;margin-top:6px;padding:10px;border-radius:9px}
+.reps{margin-top:8px;padding:10px;border-radius:9px;border:1px solid var(--line)}
+.reps b{font-size:14px}
+.ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.ex .nm{flex:1 1 100%;font-size:13px;color:var(--muted)}
+input.rep::placeholder{color:var(--muted);opacity:.45}
+input.rep{width:54px;font-size:16px;padding:7px 4px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.stats{width:100%;border-collapse:collapse;font-size:14px}
+.stats td,.stats th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}
+.stats td:first-child,.stats th:first-child{text-align:left}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.btn{display:block;width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;margin-top:8px}
+.btn.red{color:var(--red)}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+textarea{width:100%;min-height:90px;font-size:13px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px}
+.rules li{margin-bottom:6px}
+.r{color:var(--red);font-weight:600}.o{color:var(--or);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1>Training Winter 26/27</h1><button id="st">…</button></div>
+  <div class="nav" id="nav">
+    <button id="prev">&lsaquo;</button>
+    <div class="wk" id="wk"></div>
+    <button id="next">&rsaquo;</button>
+    <button id="today">Heute</button>
+  </div>
+  <div class="tabs">
+    <button data-v="plan" class="on">Plan</button>
+    <button data-v="stats">Soll / Ist</button>
+    <button data-v="more">Mehr</button>
+  </div>
+</header>
+<main id="main"></main>
+<script>
+"use strict";
+/* ---------- Konfiguration ---------- */
+const OWNER="paull-08", REPO="training-data", FILE="data.json";
+const LS={data:"tt-data",token:"tt-token",pending:"tt-pending",sha:"tt-sha"};
+const START=new Date(2026,11,7), N=84;
+
+/* ---------- Plan ---------- */
+const OPTS=["Offen","Kraft A","Kraft B","Kraft C","Joggen","Fußball","Anderer Sport","Ausgefallen","Soccerhalle"];
+const DUR=["","30 min","45 min","60 min","75 min","90 min","2 h","2,5 h","3 h"];
+const CATS=["Kraft A","Kraft B","Kraft C","Joggen","Fußball","Anderer Sport","Soccerhalle"];
+const KRAFT=["Kraft A","Kraft B","Kraft C"];
+const COL={"Kraft A":["#3b82f6","#dbeafe"],"Kraft B":["#8b5cf6","#ede9fe"],"Kraft C":["#22c55e","#dcfce7"],"Joggen":["#14b8a6","#ccfbf1"],"Fußball":["#f97316","#ffedd5"],"Anderer Sport":["#d946ef","#fae8ff"],"Soccerhalle":["#eab308","#fef9c3"],"Frei":["#9ca3af","#f3f4f6"],"Nachholtag":["#9ca3af","#f3f4f6"],"Ausgefallen":["#dc2626","#fee2e2"]};
+const DARK=matchMedia("(prefers-color-scheme:dark)").matches;
+const PLAN=["Kraft A – Oberkörper Drücken","Kraft C – Beine, unterer Rücken + Core","Joggen locker","Kraft B – Oberkörper Ziehen","Frei","Fußball-Einzelsession","Frei / Nachholtag"];
+const WD=["Mo","Di","Mi","Do","Fr","Sa","So"];
+const WL=["W1 Test","W2","W3","W4","W5","W6 leicht","W7","W8","W9","W10","W11","W12 leicht"];
+const LIGHT=[5,11];
+// Phase: 0 = W1–3, 1 = W4–5, 2 = W7–9, 3 = W10–11
+const phase=w=>w<=2?0:w<=4?1:w<=8?2:3;
+const pick=(a,p)=>Array.isArray(a)?a[p]:a;
+const sr=e=>e.s+"x"+(/^\d/.test(e.r)?"":" ")+e.r;
+const PLANK={n:"Plank",t:"Core: Plank",u:"s",p:"30–45 s"};
+function plank(w){return Object.assign({},PLANK,{s:2,r:w===0?"45–60 s":w<=4?"60 s":w<=8?"60–75 s":"75–90 s"})}
+function ex(p,n,t,s,r,pause,h){return{n,t:pick(t,p),s:pick(s,p),r:pick(r,p),p:pause,h}}
+function exercises(unit,w){
+ if(LIGHT.includes(w))return exercises(unit,w-1).map(e=>Object.assign({},e,{s:Math.ceil(e.s/2)}));
+ const p=phase(w);
+ if(unit==="Kraft A")return[
+  ex(p,"Dips",["Dips langsam (3 s runter)","Dips + 2 Flaschen","Dips + 3–4 Flaschen","Dips + 5–6 Flaschen"],4,["10–15","8–12","8–10","6–10"],"2 min"),
+  ex(p,"Pike Push-ups",["Pike Push-ups","Pike Push-ups","Pike Push-ups Füße erhöht","Pike Push-ups Füße erhöht"],3,["8–12","10–12","8–12","10–12"],"90 s","Oberkörper steil, umgedrehtes V"),
+  ex(p,"Rudern",["Rudern sitzend mit Band 4","Rudern sitzend mit Band 4","Rudern sitzend mit Band 4","Rudern sitzend mit Band 4, kürzer gegriffen"],[3,3,4,4],"12–15","90 s"),
+  ex(p,"Liegestütze erhöht",["Liegestütze erhöht, ohne Rucksack","Liegestütze erhöht + Rucksack (2–4 Flaschen)","Liegestütze erhöht + Rucksack (4–6 Flaschen)","Liegestütze erhöht + Rucksack (6 Flaschen, ca. 9 kg)"],3,["20–30","12–20","12–20","12–15"],"90 s"),
+  ex(p,"Diamond",["Diamond Push-ups","Diamond Push-ups","Diamond Push-ups Füße erhöht","Diamond Push-ups Füße erhöht"],[2,2,3,3],"knapp vor Versagen","60 s","volle Pause einhalten"),
+  ex(p,"Seitheben","Seitheben mit Band 1 oder Wasserflaschen (0,5–1 l)",[2,2,3,3],["12–15","12–15","15–20","15–20"],"60 s","Schultern unten lassen, nicht hochziehen"),
+  plank(w),
+  ex(p,"Klappmesser",["Core: Klappmesser","Core: Klappmesser","Core: Klappmesser langsam","Core: Klappmesser langsam"],3,"15–20","30–45 s")];
+ if(unit==="Kraft B")return[
+  ex(p,"Klimmzüge ohne Band","Klimmzüge ohne Band",[3,3,4,3],["2–4","3–4","3–4","4–5"],"2–3 min"),
+  ex(p,"Negative Klimmzüge","Negative Klimmzüge, 5 s Absenken",2,["3","3","4","4"],"2 min"),
+  ex(p,"Klimmzüge mit Band",["Klimmzüge mit Band 4","Klimmzüge mit Band 4","Klimmzüge mit Band 3","Klimmzüge mit Band 3"],[3,3,3,2],["6–8","8","6–8","6–8"],"2–3 min"),
+  ex(p,"Rudern","Rudern sitzend mit Band 4",4,"10–15","90 s"),
+  ex(p,"Band Pull-Aparts","Band Pull-Aparts",3,"15–20","60 s","Band auf Stirnhöhe auseinanderziehen"),
+  ex(p,"Bizeps-Curls",["Bizeps-Curls Band 3","Bizeps-Curls Band 3","Bizeps-Curls Band 3","Bizeps-Curls Band 3 oder 4"],3,"10–15","60 s"),
+  ex(p,"Liegestütze breit",["Liegestütze breit","Liegestütze breit + Rucksack","Liegestütze breit + Rucksack","Liegestütze breit + Rucksack"],[2,2,2,3],["20–30","15–20","15–20","15"],"60 s"),
+  ex(p,"Bicycle Crunches","Core: Bicycle Crunches",[2,2,3,3],["15–20/Seite","20/Seite","15–20/Seite","20/Seite"],"30–45 s"),
+  plank(w)];
+ if(unit==="Kraft C")return[
+  ex(p,"Split Squats",["Bulgarische Split Squats","Bulgarische Split Squats","Bulgarische Split Squats + 2–4 Flaschen","Bulgarische Split Squats + 4–6 Flaschen"],3,["8–12/Bein","12/Bein","8–12/Bein","8–12/Bein"],"90 s (Beinwechsel ohne Pause)"),
+  ex(p,"Kniebeugen",["Kniebeugen","Kniebeugen","Kniebeugen + Rucksack","Kniebeugen + Rucksack"],3,["15–25","20–25","15–20","20"],"90 s"),
+  ex(p,"Glute Bridge",["Glute Bridge (Füße weit weg)","Glute Bridge (Füße weit weg)","Glute Bridge, oben 2 s halten","Glute Bridge, oben 2 s halten"],3,["12–15","15","12–15","15"],"60 s"),
+  ex(p,"Superman","Superman",[2,3,3,3],["12–15","12–15","15","15"],"60 s"),
+  ex(p,"Knieheben",["Knieheben an der Station","Knieheben an der Station","Knieheben mit gestreckten Beinen","Knieheben mit gestreckten Beinen"],3,["8–12","10–12","6–10","8–12"],"60 s"),
+  ex(p,"Russian Twist",["Russian Twist","Russian Twist","Russian Twist mit Flasche","Russian Twist mit Flasche"],3,["12–20/Seite","20/Seite","12–20/Seite","20/Seite"],"60 s")];
+ return[];
+}
+const STEIGERN="Steigern nur, wenn du in allen Sätzen die obere Wiederholungszahl sauber schaffst – sonst Stufe der Vorwoche wiederholen.";
+const PAUSEN="Pause zwischen den Sätzen steht hinter jeder Übung. Wechsel zur nächsten Übung: 2 min";
+function kraftText(unit,w){
+ const head=[];
+ if(w===0)head.push("TESTWOCHE: Wdh. pro Satz notieren");
+ if(LIGHT.includes(w))head.push("LEICHTE WOCHE: Übungen wie letzte Woche, aber nur halb so viele Sätze. Gelenke und Sehnen erholen lassen.");
+ if(unit!=="Kraft C"&&!LIGHT.includes(w))head.push(STEIGERN);
+ head.push(PAUSEN);
+ return head.join("\n")+"\n"+exercises(unit,w).map(e=>`• ${e.t} ${sr(e)} → Pause ${e.p}${e.h?"\n   ("+e.h+")":""}`).join("\n");
+}
+const JOG_ZUSATZ="\nlocker, Zone 2 (unterhalten möglich). Am selben Tag wie Krafttraining: erst Kraft, dann mind. 6 h Abstand.";
+function planText(k,w){
+ if(KRAFT.includes(k))return kraftText(k,w);
+ if(k==="Joggen")return(LIGHT.includes(w)?"30–40 min ganz locker":w<=2?"40–50 min locker in Zone 2":w<=8?"50–60 min locker in Zone 2":"45 min locker, darin 6x2 min zügig mit 2 min Traben (nur wenn die Vorbereitung bald startet, sonst 50–60 min locker)")+JOG_ZUSATZ;
+ if(k==="Fußball")return LIGHT.includes(w)?"Kürzer, ca. 60 min, nur 4 Sprints":`• Schwerpunkt ${w%2===0?"Passspiel & lange Bälle":"Dribbling & Schuss"}\n• 6–8 Sprints 20–30 m\n• 75–90 min`;
+ return{"Anderer Sport":"Eigene Sportart – Dauer und Notiz eintragen","Frei":"Erholung vor Samstag","Nachholtag":"Ausgefallene Krafteinheit nachholen oder lockerer Lauf 60–75 min, sonst frei","Soccerhalle":"• Intensiver Körperkontakt\n• Dribbling\n• Intervalltraining"}[k]||"Eigene Einheit – Dauer und Notiz eintragen";
+}
+
+/* ---------- Daten ---------- */
+const date=i=>{const d=new Date(START);d.setDate(d.getDate()+i);return d};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=d=>String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+".";
+function blankDay(i){return{datum:iso(date(i)),woche:Math.floor(i/7)+1,wochentag:WD[i%7],geplant:PLAN[i%7],umgeplant:"Offen",wasGemacht:"Offen",erledigt:null,dauer:"",notiz:"",geaendertAm:null}}
+function blank(){return{format:1,beschreibung:"Trainings-Tracker Winter 2026/27, siehe README.md",start:"2026-12-07",ende:"2027-02-28",tage:Array.from({length:N},(_,i)=>blankDay(i))}}
+function normalize(x){
+ const b=blank();if(!x||!Array.isArray(x.tage))return b;
+ const byDate={};x.tage.forEach(t=>{if(t&&t.datum)byDate[t.datum]=t});
+ b.tage=b.tage.map(d=>{const t=byDate[d.datum];if(!t)return d;const r=Object.assign(d,{umgeplant:t.umgeplant||"Offen",wasGemacht:t.wasGemacht||"Offen",erledigt:t.erledigt===true||t.erledigt===false?t.erledigt:null,dauer:t.dauer||"",notiz:t.notiz||"",geaendertAm:t.geaendertAm||null});if(t.saetze&&Object.keys(t.saetze).length)r.saetze=t.saetze;return r});
+ return b;
+}
+let D;try{D=normalize(JSON.parse(localStorage.getItem(LS.data)))}catch(e){D=blank()}
+function saveLocal(){try{localStorage.setItem(LS.data,JSON.stringify(D))}catch(e){}}
+saveLocal();
+
+const empty=v=>!v||v==="Offen"||v==="Ausgefallen";
+function plannedKey(i){const p=PLAN[i%7];if(p.startsWith("Kraft"))return p.slice(0,7);if(p.startsWith("Joggen"))return"Joggen";if(p.startsWith("Fußball"))return"Fußball";if(p==="Frei")return"Frei";return"Nachholtag"}
+function key(i){const d=D.tage[i];if(!empty(d.wasGemacht))return d.wasGemacht;if(!empty(d.umgeplant))return d.umgeplant;return plannedKey(i)}
+function eff(i){if(i<0||i>=N)return"";return D.tage[i].wasGemacht==="Ausgefallen"?"Frei":key(i)}
+function done(i){const d=D.tage[i];if(d.erledigt!==null&&d.erledigt!==undefined)return d.erledigt;return !empty(d.wasGemacht)}
+function warn(i){const c=eff(i),p=eff(i-1),n=eff(i+1),w=[];
+ if(c===p&&KRAFT.includes(c))w.push("Gleiche Krafteinheit wie am Vortag, mindestens 1 Tag Pause dazwischen.");
+ if(c==="Kraft C"&&(n==="Fußball"||n==="Soccerhalle"))w.push("Beintraining nicht am Tag vor Fußball.");
+ if((c==="Fußball"||c==="Soccerhalle")&&p==="Kraft C")w.push("Am Vortag Beintraining, die Beine sind noch müde.");
+ if(c==="Kraft C"&&p==="Joggen")w.push("Kein Joggen direkt vor dem Beintraining.");
+ if(i%7===6){let free=0;for(let k=i-6;k<=i;k++){const e=eff(k);if(e==="Frei"||e==="Nachholtag")free++}if(!free)w.push("Diese Woche kein freier Tag, mindestens 1 Ruhetag einplanen.")}
+ return w}
+function hints(i){const c=eff(i),p=eff(i-1),h=[];
+ if(c==="Joggen"&&p==="Kraft C")h.push("Beine evtl. noch müde – Lauf ganz locker halten.");
+ if(c==="Kraft C"&&(p==="Fußball"||p==="Soccerhalle"))h.push("Beine evtl. noch müde – Beintraining leidet.");
+ return h}
+function detailText(i){if(D.tage[i].wasGemacht==="Ausgefallen")return"Ausgefallen – wenn möglich am Sonntag (Nachholtag) nachholen";return planText(key(i),Math.floor(i/7))}
+function todayIdx(){const t=new Date();t.setHours(0,0,0,0);const i=Math.round((t-START)/864e5);return Math.min(Math.max(i,0),N-1)}
+let week=Math.floor(todayIdx()/7), view="plan";
+const openDet=new Set([todayIdx()]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Anzeige ---------- */
+function sel(opts,v,cls,attr){return`<select class="${cls}" ${attr}>`+opts.map(o=>`<option ${o===v?"selected":""} value="${esc(o)}">${o||"–"}</option>`).join("")+"</select>"}
+function repsBlock(i){
+ const d=D.tage[i],k=key(i);if(!KRAFT.includes(k)||d.wasGemacht==="Ausgefallen")return"";
+ const s=d.saetze||{};
+ return`<div class="reps"><b>Wiederholungen je Satz</b> <span class="small">(Plank in Sekunden, alles freiwillig)</span>`+
+  exercises(k,Math.floor(i/7)).map(e=>{const v=s[e.n]||[];let f="";for(let j=0;j<Math.max(e.s,v.length);j++)f+=`<input class="rep" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="${e.u==="s"?"s":j+1}" data-i="${i}" data-ex="${esc(e.n)}" data-s="${j}" value="${v[j]==null?"":v[j]}">`;
+   return`<div class="ex"><span class="nm">${esc(e.t)} (${esc(sr(e))})</span>${f}</div>`}).join("")+`</div>`}
+function card(i){const d=D.tage[i],k=key(i),w=warn(i),h=hints(i),c=COL[d.wasGemacht==="Ausgefallen"?"Ausgefallen":k]||COL.Frei,isT=i===todayIdx()&&new Date()>=START;
+ const bad=w.length?"bad":"";
+ return`<div class="card ${isT?"today":""}" style="border-left-color:${c[0]}">
+ <div class="top"><div><div class="date">${WD[i%7]} ${fmt(date(i))}${isT?" · Heute":""}</div><div class="planned">Geplant: ${PLAN[i%7]}</div></div>
+ <label class="done"><input type="checkbox" data-i="${i}" data-k="erledigt" ${done(i)?"checked":""}>Erledigt</label></div>
+ <div class="grid">
+ <div><label class="f">Umgeplant</label>${sel(OPTS,d.umgeplant,bad,`data-i="${i}" data-k="umgeplant"`)}</div>
+ <div><label class="f">Was gemacht</label>${sel(OPTS,d.wasGemacht,bad,`data-i="${i}" data-k="wasGemacht"`)}</div>
+ <div><label class="f">Dauer</label>${sel(DUR,d.dauer,"",`data-i="${i}" data-k="dauer"`)}</div>
+ <div><label class="f">Notiz</label><input type="text" data-i="${i}" data-k="notiz" value="${esc(d.notiz||"")}"></div>
+ </div>
+ ${w.length?`<div class="warn">ACHTUNG: ${w.join(" ")}</div>`:""}
+ ${h.length?`<div class="hint">Hinweis: ${h.join(" ")}</div>`:""}
+ <details data-i="${i}" ${openDet.has(i)?"open":""}><summary>Details & Steigerung: ${esc(d.wasGemacht==="Ausgefallen"?"Ausgefallen":k)}</summary><div class="det" style="background:${DARK?"#23272f":c[1]};${DARK?"":"color:#111827"}">${esc(detailText(i))}</div>${repsBlock(i)}</details>
+ </div>`}
+let lastErr="";
+function render(){
+ document.getElementById("nav").style.display=view==="plan"?"flex":"none";
+ document.getElementById("wk").textContent=WL[week]+" · "+fmt(date(week*7))+"–"+fmt(date(week*7+6));
+ const m=document.getElementById("main");
+ if(view==="plan"){let h="";for(let i=week*7;i<week*7+7;i++)h+=card(i);m.innerHTML=h;
+  if(week===Math.floor(todayIdx()/7)){const t=m.querySelector(".today");if(t&&!render.scrolled){t.scrollIntoView({block:"start"});scrollBy(0,-150);render.scrolled=1}}}
+ else if(view==="stats"){let h=`<div class="card"><table class="stats"><tr><th>Einheit</th><th>Soll</th><th>Ist</th></tr>`;
+  CATS.forEach(c=>{let soll=0,ist=0;for(let i=0;i<N;i++){const d=D.tage[i];
+   if(c==="Anderer Sport"||c==="Soccerhalle"){if(d.umgeplant===c)soll++}else{if((empty(d.umgeplant)&&plannedKey(i)===c)||d.umgeplant===c)soll++}
+   if(done(i)&&key(i)===c)ist++}
+   h+=`<tr><td><span class="dot" style="background:${COL[c][0]}"></span>${c}</td><td>${(c==="Anderer Sport"||c==="Soccerhalle")&&!soll?"–":soll}</td><td><b>${ist}</b></td></tr>`});
+  h+=`</table><p class="small">Soll = geplante Einheiten bis 28.02. (inkl. Umplanungen). Ist = abgehakte Einheiten.</p></div>`;m.innerHTML=h}
+ else renderMore(m);
+}
+function renderMore(m){
+ const tok=localStorage.getItem(LS.token);
+ m.innerHTML=`<div class="card"><b>Regeln beim Umplanen</b>
+ <p class="small"><span class="r">Rot = Verstoß</span></p><ul class="rules small">
+ <li>Gleiche Krafteinheit nie an zwei Tagen hintereinander (A und B direkt nacheinander ist ok).</li>
+ <li>Kein Beintraining (Kraft C) am Tag vor Fußball/Soccerhalle.</li>
+ <li>Kein Joggen direkt vor Kraft C.</li>
+ <li>Mindestens 1 freier Tag pro Woche („Ausgefallen“ zählt als frei).</li></ul>
+ <p class="small"><span class="o">Orange = Hinweis, kein Verbot</span></p><ul class="rules small">
+ <li>Kraft C, am nächsten Tag Joggen: Beine evtl. noch müde – Lauf ganz locker halten.</li>
+ <li>Fußball/Soccerhalle, am nächsten Tag Kraft C: Beine evtl. noch müde – Beintraining leidet.</li></ul></div>
+ <div class="card"><b>GitHub-Speicher</b>
+ <p class="small">Einträge werden automatisch in deinem privaten Repo ${OWNER}/${REPO} gespeichert (Datei ${FILE}). Zusätzlich liegt immer eine Kopie auf diesem Gerät.</p>
+ ${tok?`<p class="small">Token ist auf diesem Gerät gespeichert.</p>
+ <button class="btn" id="syncnow">Jetzt synchronisieren</button>
+ <button class="btn red" id="deltok">Token entfernen</button>`:
+ `<p class="small">Noch kein Token auf diesem Gerät. Ohne Token wird nur hier im Browser gespeichert.</p>
+ <label class="f">GitHub-Token (beginnt mit github_pat_)</label><input type="password" id="tokin" autocomplete="off" autocapitalize="off" spellcheck="false">
+ <button class="btn" id="savetok">Token speichern</button>`}
+ ${lastErr?`<p class="small r">Letzter Fehler: ${esc(lastErr)}</p>`:""}</div>
+ <div class="card"><b>Sicherung von Hand</b><p class="small">Normalerweise nicht nötig. „Wiederherstellen“ nimmt auch Daten aus der alten Tracker-Datei an.</p>
+ <button class="btn" id="exp">Daten kopieren</button>
+ <textarea id="io" placeholder="Hier gesicherte Daten einfügen und auf Wiederherstellen tippen"></textarea>
+ <button class="btn" id="imp">Wiederherstellen</button>
+ <button class="btn" id="rep">Bericht für Claude kopieren</button></div>`;
+ const $=id=>document.getElementById(id);
+ if($("savetok"))$("savetok").onclick=()=>{const v=$("tokin").value.trim();if(!v)return;localStorage.setItem(LS.token,v);localStorage.removeItem(LS.sha);lastErr="";render();sync(true)};
+ if($("deltok"))$("deltok").onclick=()=>{if(!confirm("Token von diesem Gerät entfernen? Deine Einträge bleiben erhalten."))return;localStorage.removeItem(LS.token);localStorage.removeItem(LS.sha);render();status()};
+ if($("syncnow"))$("syncnow").onclick=()=>sync(true);
+ $("exp").onclick=()=>copy(JSON.stringify(D,null,2));
+ $("rep").onclick=()=>{let r="Trainings-Tracker Stand "+fmt(new Date())+"\n";D.tage.forEach((d,i)=>{if(d.wasGemacht!=="Offen"||d.umgeplant!=="Offen"||d.notiz||d.dauer||d.saetze)r+=`${WD[i%7]} ${fmt(date(i))}: geplant ${PLAN[i%7]} | umgeplant ${d.umgeplant} | gemacht ${d.wasGemacht} | ${done(i)?"erledigt":"offen"}${d.dauer?" | "+d.dauer:""}${d.notiz?" | "+d.notiz:""}${d.saetze?" | Sätze "+JSON.stringify(d.saetze):""}\n`});copy(r)};
+ $("imp").onclick=()=>{try{importData(JSON.parse($("io").value));$("io").value="Wiederhergestellt."}catch(e){$("io").value="Das sind keine gültigen Sicherungsdaten."}};
+}
+function importData(x){
+ const now=new Date().toISOString();
+ if(x&&Array.isArray(x.days)&&x.days.length===N){ // altes Format der ersten Tracker-Datei
+  const b=blank();x.days.forEach((o,i)=>{const d=b.tage[i];d.umgeplant=o.u||"Offen";d.wasGemacht=o.g||"Offen";d.dauer=o.h||"";d.notiz=o.n||"";d.erledigt=o.f===true||o.f===false?o.f:null;if(d.umgeplant!=="Offen"||d.wasGemacht!=="Offen"||d.dauer||d.notiz||d.erledigt!==null)d.geaendertAm=now});x=b}
+ else if(x&&Array.isArray(x.tage)){x=normalize(x);x.tage.forEach(d=>{if(d.geaendertAm||d.umgeplant!=="Offen"||d.wasGemacht!=="Offen")d.geaendertAm=now})}
+ else throw new Error("ungültig");
+ D=x;changed();
+}
+function copy(t){const io=document.getElementById("io");if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>{io.value="Kopiert. Du kannst es jetzt einfügen, wo du willst."},()=>{io.value=t;io.select()});else{io.value=t;io.select()}}
+
+/* ---------- Eingaben ---------- */
+const main=document.getElementById("main");
+function touch(i){D.tage[i].geaendertAm=new Date().toISOString()}
+main.addEventListener("change",e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(isNaN(i)||!k)return;const d=D.tage[i];
+ if(k==="erledigt")d.erledigt=t.checked;else{d[k]=t.value;if(k==="wasGemacht")d.erledigt=null}touch(i);changed();if(k!=="notiz")render()});
+main.addEventListener("input",e=>{const t=e.target,i=+t.dataset.i;if(isNaN(i))return;
+ if(t.dataset.k==="notiz"){D.tage[i].notiz=t.value;touch(i);changed();return}
+ if(t.classList.contains("rep")){const d=D.tage[i],ex=t.dataset.ex,s=+t.dataset.s,raw=t.value.replace(/[^0-9]/g,"");if(raw!==t.value)t.value=raw;
+  d.saetze=d.saetze||{};const a=d.saetze[ex]||[];a[s]=raw===""?null:+raw;for(let j=0;j<a.length;j++)if(a[j]===undefined)a[j]=null;while(a.length&&a[a.length-1]==null)a.pop();
+  if(a.length)d.saetze[ex]=a;else delete d.saetze[ex];if(!Object.keys(d.saetze).length)delete d.saetze;touch(i);changed()}});
+main.addEventListener("toggle",e=>{const t=e.target;if(t.tagName!=="DETAILS")return;const i=+t.dataset.i;if(t.open)openDet.add(i);else openDet.delete(i)},true);
+document.getElementById("prev").onclick=()=>{if(week>0){week--;render();scrollTo(0,0)}};
+document.getElementById("next").onclick=()=>{if(week<11){week++;render();scrollTo(0,0)}};
+document.getElementById("today").onclick=()=>{week=Math.floor(todayIdx()/7);render.scrolled=0;render()};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));render();scrollTo(0,0)});
+document.getElementById("st").onclick=()=>document.querySelector('.tabs button[data-v="more"]').click();
+
+/* ---------- Synchronisation mit GitHub ---------- */
+let busy=false,again=false,againFetch=false,timer=null,retryT=null,editSeq=0,state="";
+let pending=localStorage.getItem(LS.pending)==="1";
+function setPending(v){pending=v;localStorage.setItem(LS.pending,v?"1":"0")}
+function changed(){saveLocal();setPending(true);editSeq++;clearTimeout(timer);status();timer=setTimeout(()=>sync(false),2000)}
+function status(s){
+ if(s)state=s;const el=document.getElementById("st");const tok=localStorage.getItem(LS.token);
+ let cls="",txt;
+ if(!tok){txt="Nur auf diesem Gerät"}
+ else if(state==="busy"||(pending&&state!=="off"&&state!=="err")){cls="busy";txt="Speichert…"}
+ else if(state==="off"){cls="off";txt="Offline – wird später synchronisiert"}
+ else if(state==="err"){cls="err";txt="Fehler"}
+ else{cls="ok";txt="Gespeichert"}
+ el.className=cls;el.textContent=txt;
+}
+function b64enc(s){const b=new TextEncoder().encode(s);let r="";for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)}
+function b64dec(s){const bin=atob(s.replace(/\s/g,""));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder().decode(b)}
+async function api(method,body){
+ const url=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`+(method==="GET"?`?ref=main&t=${Date.now()}`:"");
+ const h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+localStorage.getItem(LS.token),"X-GitHub-Api-Version":"2022-11-28"};
+ if(body)h["Content-Type"]="application/json";
+ return fetch(url,{method,headers:h,cache:"no-store",body:body?JSON.stringify(body):undefined});
+}
+class HttpErr extends Error{constructor(r,msg){super(msg);this.status=r.status}}
+async function fail(r){let m="";try{m=(await r.json()).message||""}catch(e){}
+ if(r.status===401)return new HttpErr(r,"Token ungültig oder abgelaufen (401).");
+ if(r.status===403)return new HttpErr(r,"Keine Berechtigung (403). Hat der Token „Contents: Read and write“ für training-data? "+m);
+ if(r.status===404)return new HttpErr(r,"Repo nicht gefunden (404). Gilt der Token für training-data? "+m);
+ return new HttpErr(r,`GitHub-Fehler ${r.status}: ${m}`)}
+async function pull(){
+ const r=await api("GET");
+ if(r.status===404){const r2=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`,{headers:{"Authorization":"Bearer "+localStorage.getItem(LS.token)},cache:"no-store"});if(r2.ok)return null;throw await fail(r)}
+ if(!r.ok)throw await fail(r);
+ const j=await r.json();return{data:JSON.parse(b64dec(j.content)),sha:j.sha};
+}
+// pro Tag den neueren Eintrag behalten; gibt zurück, ob lokal etwas Neueres hatte
+function merge(remote){
+ const R=normalize(remote);let localWins=0;
+ R.tage=R.tage.map((r,i)=>{const l=D.tage[i];
+  if(l.geaendertAm&&(!r.geaendertAm||l.geaendertAm>r.geaendertAm)){if(JSON.stringify(l)!==JSON.stringify(r))localWins++;return l}
+  return r});
+ D=R;saveLocal();return localWins>0;
+}
+function safeRender(){const a=document.activeElement;if(a&&main.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){a.addEventListener("blur",()=>render(),{once:true});return}render()}
+async function sync(fetchFirst){
+ if(!localStorage.getItem(LS.token)){status();return}
+ if(busy){again=true;againFetch=againFetch||fetchFirst;return}
+ if(!navigator.onLine){status("off");return}
+ busy=true;status("busy");
+ let sha=localStorage.getItem(LS.sha)||null,needFetch=fetchFirst||!sha;
+ try{
+  for(let attempt=0;attempt<5;attempt++){
+   if(needFetch){
+    const rem=await pull();
+    if(rem){const before=JSON.stringify(D);const localNewer=merge(rem.data);sha=rem.sha;localStorage.setItem(LS.sha,sha);if(localNewer)setPending(true);else if(pending&&!localNewer)setPending(false);if(JSON.stringify(D)!==before)safeRender()}
+    else{sha=null;localStorage.removeItem(LS.sha);setPending(true)}
+    needFetch=false;
+   }
+   if(!pending)break;
+   const seq=editSeq;
+   const body={message:"Update "+iso(new Date()),content:b64enc(JSON.stringify(D,null,2)+"\n")};if(sha)body.sha=sha;
+   const r=await api("PUT",body);
+   if(r.ok){const j=await r.json();sha=j.content.sha;localStorage.setItem(LS.sha,sha);if(seq===editSeq)setPending(false);else again=true;break}
+   if(r.status===409||r.status===422){needFetch=true;continue}// Version veraltet: neu laden, zusammenführen, nochmal
+   throw await fail(r);
+  }
+  lastErr="";status("ok");
+ }catch(e){
+  if(e instanceof HttpErr){lastErr=e.message;status("err")}
+  else{status("off");clearTimeout(retryT);retryT=setTimeout(()=>{if(pending)sync(false)},30000)}// kein Netz: in 30 s erneut versuchen
+ }finally{
+  busy=false;if(view==="more")safeRender();
+  if(again){const f=againFetch;again=false;againFetch=false;clearTimeout(timer);timer=setTimeout(()=>sync(f),500)}
+ }
+}
+addEventListener("online",()=>sync(false));
+addEventListener("offline",()=>status("off"));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync(true);else if(pending)sync(false)});
+render();status();sync(true);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+</script>
+</body>
+</html>
