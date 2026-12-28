@@ -97,12 +97,12 @@ const PLAN=["Kraft A – Oberkörper Drücken","Kraft C – Beine, unterer Rück
 const WD=["Mo","Di","Mi","Do","Fr","Sa","So"];
 const WL=["W1 Test","W2","W3","W4","W5","W6 leicht","W7","W8","W9","W10","W11","W12 leicht"];
 const LIGHT=[5,11];
-// Phase: 0 = W1–3, 1 = W4–5, 2 = W7–9, 3 = W10–11
-const phase=w=>w<=2?0:w<=4?1:w<=8?2:3;
+// Phase: 0 = W1–4, 1 = W5 + W7, 2 = W8–10, 3 = W11 (W6 und W12 = leichte Wochen)
+const phase=w=>w<=3?0:w<=6?1:w<=9?2:3;
 const pick=(a,p)=>Array.isArray(a)?a[p]:a;
 const sr=e=>e.s+"x"+(/^\d/.test(e.r)?"":" ")+e.r;
 const PLANK={n:"Plank",t:"Core: Plank",u:"s",p:"30–45 s"};
-function plank(w){return Object.assign({},PLANK,{s:2,r:w===0?"45–60 s":w<=4?"60 s":w<=8?"60–75 s":"75–90 s"})}
+function plank(w){return Object.assign({},PLANK,{s:2,r:w===0?"45–60 s":["60 s","60 s","60–75 s","75–90 s"][phase(w)]})}
 function ex(p,n,t,s,r,pause,h){return{n,t:pick(t,p),s:pick(s,p),r:pick(r,p),p:pause,h}}
 function exercises(unit,w){
  if(LIGHT.includes(w))return exercises(unit,w-1).map(e=>Object.assign({},e,{s:Math.ceil(e.s/2)}));
@@ -148,7 +148,7 @@ function kraftText(unit,w){
 const JOG_ZUSATZ="\nlocker, Zone 2 (unterhalten möglich). Am selben Tag wie Krafttraining: erst Kraft, dann mind. 6 h Abstand.";
 function planText(k,w){
  if(KRAFT.includes(k))return kraftText(k,w);
- if(k==="Joggen")return(LIGHT.includes(w)?"30–40 min ganz locker":w<=2?"40–50 min locker in Zone 2":w<=8?"50–60 min locker in Zone 2":"45 min locker, darin 6x2 min zügig mit 2 min Traben (nur wenn die Vorbereitung bald startet, sonst 50–60 min locker)")+JOG_ZUSATZ;
+ if(k==="Joggen")return(LIGHT.includes(w)?"30–40 min ganz locker":phase(w)===0?"40–50 min locker in Zone 2":phase(w)<=2?"50–60 min locker in Zone 2":"45 min locker, darin 6x2 min zügig mit 2 min Traben (nur wenn die Vorbereitung bald startet, sonst 50–60 min locker)")+JOG_ZUSATZ;
  if(k==="Fußball")return LIGHT.includes(w)?"Kürzer, ca. 60 min, nur 4 Sprints":`• Schwerpunkt ${w%2===0?"Passspiel & lange Bälle":"Dribbling & Schuss"}\n• 6–8 Sprints 20–30 m\n• 75–90 min`;
  return{"Anderer Sport":"Eigene Sportart – Dauer und Notiz eintragen","Frei":"Erholung vor Samstag","Nachholtag":"Ausgefallene Krafteinheit nachholen oder lockerer Lauf 60–75 min, sonst frei","Soccerhalle":"• Intensiver Körperkontakt\n• Dribbling\n• Intervalltraining"}[k]||"Eigene Einheit – Dauer und Notiz eintragen";
 }
