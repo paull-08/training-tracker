@@ -18,5 +18,5 @@ Zweck: Trainings-Tracker (Winter 2026/27) als Web-App über GitHub Pages. Die Ei
 - Vor dem Merge fragen bei Umbauten, Datenformat/Datenbank, Login/Rechten oder fehlschlagenden Tests.
 - Rückgängig nur per Revert über Pull Request. Kein Force-Push, kein reset auf main.
 - Nie committen: Passwörter, Tokens, Schlüssel, .env, echte Gesundheitsdaten, große Dateien, generierte Ordner.
-- Nach jedem Schritt Status im claude-hub-github (paull-08/claude-hub-github, projects/training-tracker) aktualisieren.
+- Nach jedem Schritt Status in zentrale (paull-08/zentrale, projekte/training-tracker) aktualisieren.
 - Bei Änderungen an index.html die Versionsnummer CACHE in service-worker.js erhöhen, damit Handys die neue Version laden.
